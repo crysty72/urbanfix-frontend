@@ -10,11 +10,7 @@ import TecnicoHome from "./pages/tecnico/TecnicoHome";
 import TecnicoWork from "./pages/tecnico/TecnicoWork";
 import ClienteHome from "./pages/cliente/ClienteHome";
 import NuevaSolicitud from "./pages/cliente/NuevaSolicitud";
-
-function Register() {
-  return <h1>Registro</h1>;
-}
-
+import Register from "./pages/Register";
 function App() {
   const { user } = useAuth();
 
