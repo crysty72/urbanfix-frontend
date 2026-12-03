@@ -10,26 +10,67 @@ const estadoInicial = {
   role: "CLIENTE",
 };
 
+function validarFormulario(formulario) {
+  const errores = {};
+
+  if (!formulario.name.trim()) {
+    errores.name = "Ingresá tu nombre completo.";
+  }
+
+  const email = formulario.email.trim();
+  if (!email) {
+    errores.email = "Ingresá tu correo electrónico.";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errores.email = "Ingresá un correo electrónico válido.";
+  }
+
+  if (!formulario.password) {
+    errores.password = "Ingresá una contraseña.";
+  }
+
+  if (!formulario.confirmarPassword) {
+    errores.confirmarPassword = "Confirmá tu contraseña.";
+  } else if (formulario.password !== formulario.confirmarPassword) {
+    errores.confirmarPassword = "Las contraseñas no coinciden.";
+  }
+
+  return errores;
+}
+
 export default function Register() {
   const [formulario, setFormulario] = useState(estadoInicial);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
+  const [errorEmailServidor, setErrorEmailServidor] = useState("");
+  const [tocados, setTocados] = useState({});
+  const [intentoEnvio, setIntentoEnvio] = useState(false);
   const [registrado, setRegistrado] = useState(false);
+
+  const erroresCampos = validarFormulario(formulario);
+  const errorVisible = (campo) =>
+    Boolean((tocados[campo] || intentoEnvio) && erroresCampos[campo]);
 
   const actualizar = (event) => {
     const { name, value } = event.target;
     setFormulario((actual) => ({ ...actual, [name]: value }));
+    setError("");
+    if (name === "email") setErrorEmailServidor("");
+  };
+
+  const marcarTocado = (event) => {
+    const { name } = event.target;
+    setTocados((actual) => ({ ...actual, [name]: true }));
   };
 
   const registrar = async (event) => {
     event.preventDefault();
     if (cargando) return;
 
+    setIntentoEnvio(true);
     setError("");
-    if (formulario.password !== formulario.confirmarPassword) {
-      setError("Las contraseñas no coinciden.");
-      return;
-    }
+    setErrorEmailServidor("");
+
+    if (Object.keys(erroresCampos).length > 0) return;
 
     setCargando(true);
     try {
@@ -50,7 +91,7 @@ export default function Register() {
         : [];
 
       if (err.response?.status === 409) {
-        setError("Ese correo electrónico ya está registrado.");
+        setErrorEmailServidor("Ese correo electrónico ya está registrado.");
       } else if (detalles.length > 0) {
         setError(detalles.join(" "));
       } else {
@@ -88,7 +129,7 @@ export default function Register() {
             </Link>
           </div>
         ) : (
-          <form className="mt-6 space-y-4" onSubmit={registrar}>
+          <form className="mt-6 space-y-4" onSubmit={registrar} noValidate>
             <label className="block text-sm font-medium text-[#011659]">
               Nombre completo
               <input
@@ -99,8 +140,16 @@ export default function Register() {
                 maxLength={100}
                 value={formulario.name}
                 onChange={actualizar}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+                onBlur={marcarTocado}
+                aria-invalid={errorVisible("name")}
+                aria-describedby={errorVisible("name") ? "registro-error-nombre" : undefined}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-[#011659] focus:outline-none"
               />
+              {errorVisible("name") && (
+                <span id="registro-error-nombre" className="mt-1 block text-xs font-normal text-red-700">
+                  {erroresCampos.name}
+                </span>
+              )}
             </label>
 
             <label className="block text-sm font-medium text-[#011659]">
@@ -112,8 +161,16 @@ export default function Register() {
                 required
                 value={formulario.email}
                 onChange={actualizar}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+                onBlur={marcarTocado}
+                aria-invalid={errorVisible("email") || Boolean(errorEmailServidor)}
+                aria-describedby={errorVisible("email") || errorEmailServidor ? "registro-error-email" : undefined}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-[#011659] focus:outline-none"
               />
+              {(errorVisible("email") || errorEmailServidor) && (
+                <span id="registro-error-email" className="mt-1 block text-xs font-normal text-red-700">
+                  {errorVisible("email") ? erroresCampos.email : errorEmailServidor}
+                </span>
+              )}
             </label>
 
             <label className="block text-sm font-medium text-[#011659]">
@@ -122,7 +179,7 @@ export default function Register() {
                 name="role"
                 value={formulario.role}
                 onChange={actualizar}
-                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
+                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-[#011659] focus:outline-none"
               >
                 <option value="CLIENTE">Cliente</option>
                 <option value="TECNICO">Técnico</option>
@@ -138,8 +195,16 @@ export default function Register() {
                 required
                 value={formulario.password}
                 onChange={actualizar}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+                onBlur={marcarTocado}
+                aria-invalid={errorVisible("password")}
+                aria-describedby={errorVisible("password") ? "registro-error-password" : undefined}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-[#011659] focus:outline-none"
               />
+              {errorVisible("password") && (
+                <span id="registro-error-password" className="mt-1 block text-xs font-normal text-red-700">
+                  {erroresCampos.password}
+                </span>
+              )}
             </label>
 
             <label className="block text-sm font-medium text-[#011659]">
@@ -151,8 +216,16 @@ export default function Register() {
                 required
                 value={formulario.confirmarPassword}
                 onChange={actualizar}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+                onBlur={marcarTocado}
+                aria-invalid={errorVisible("confirmarPassword")}
+                aria-describedby={errorVisible("confirmarPassword") ? "registro-error-confirmacion" : undefined}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-[#011659] focus:outline-none"
               />
+              {errorVisible("confirmarPassword") && (
+                <span id="registro-error-confirmacion" className="mt-1 block text-xs font-normal text-red-700">
+                  {erroresCampos.confirmarPassword}
+                </span>
+              )}
             </label>
 
             {error && (
@@ -164,6 +237,7 @@ export default function Register() {
             <button
               type="submit"
               disabled={cargando}
+              aria-busy={cargando}
               className="w-full rounded-lg bg-[#FF5F15] px-4 py-3 font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {cargando ? "Registrando..." : "Crear cuenta"}
