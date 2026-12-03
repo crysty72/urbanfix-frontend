@@ -288,8 +288,15 @@ export default function TecnicoHome() {
               type="button"
               onClick={() => void handleActualizar()}
               disabled={cargando || actualizando || aceptandoId !== null}
-              className="rounded-full bg-[#011659] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-60"
+              aria-busy={cargando || actualizando}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#011659] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-60"
             >
+              {(cargando || actualizando) && (
+                <span
+                  aria-hidden="true"
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                />
+              )}
               {cargando || actualizando ? "Actualizando..." : "Actualizar"}
             </button>
           </div>
@@ -336,9 +343,19 @@ export default function TecnicoHome() {
             </p>
           )}
           {cargando && (
-            <p role="status" className="rounded-xl bg-white p-6 text-slate-500">
-              Cargando solicitudes...
-            </p>
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-center justify-center gap-3 rounded-2xl bg-white p-8 shadow-sm"
+            >
+              <span
+                aria-hidden="true"
+                className="h-6 w-6 animate-spin rounded-full border-[3px] border-blue-100 border-t-[#011659]"
+              />
+              <span className="text-sm font-medium text-[#011659]">
+                Cargando solicitudes...
+              </span>
+            </div>
           )}
           {!cargando && error && (
             <p role="alert" className="rounded-xl bg-red-50 p-6 text-red-700">

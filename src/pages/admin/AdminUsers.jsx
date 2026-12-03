@@ -435,11 +435,18 @@ Zona: ${user.zone}`
               <tbody>
                 {loading && (
                   <tr>
-                    <td
-                      colSpan={7}
-                      className="px-4 py-8 text-center text-slate-500"
-                    >
-                      Cargando usuarios...
+                    <td colSpan={7} className="px-4 py-8">
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        className="flex items-center justify-center gap-3 text-sm text-[#011659]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="h-5 w-5 animate-spin rounded-full border-[3px] border-blue-100 border-t-[#011659]"
+                        />
+                        <span>Cargando usuarios...</span>
+                      </div>
                     </td>
                   </tr>
                 )}

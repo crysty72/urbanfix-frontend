@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar";
@@ -95,7 +94,10 @@ export default function ClienteHome() {
       )
     );
 
-    setModal({ tipo: "resultado", mensaje: "Solicitud cancelada correctamente." });
+    setModal({
+      tipo: "resultado",
+      mensaje: "Solicitud marcada como cancelada en esta demostración. Este cambio no se guardó en el servidor.",
+    });
     setSeleccionada(null);
   };
 
@@ -104,9 +106,12 @@ export default function ClienteHome() {
       <Navbar />
 
       <main className="mx-auto max-w-[1160px] px-5 py-10 sm:px-6">
-        <h1 className="mb-10 text-xl font-bold text-[#011659]">
+        <h1 className="text-2xl font-bold text-[#011659]">
           Mis solicitudes
         </h1>
+        <p className="mb-8 mt-2 text-sm text-slate-600">
+          Vista de demostración: las solicitudes que aparecen aquí son de ejemplo.
+        </p>
 
         <div className="mb-4 flex flex-wrap gap-1.5">
           {[
@@ -118,7 +123,7 @@ export default function ClienteHome() {
               key={item.label}
               type="button"
               onClick={() => setFiltro(item.label)}
-              className={`rounded-full border border-[#011659] px-3 py-1.5 text-[11px] transition ${
+              className={`rounded-full border border-[#011659] px-4 py-2 text-sm transition ${
                 filtro === item.label
                   ? "bg-[#071B68] text-white"
                   : "bg-white text-[#011659] hover:bg-blue-50"
@@ -144,27 +149,27 @@ export default function ClienteHome() {
                 className="flex min-h-[210px] flex-col rounded-2xl bg-white p-5 shadow-sm"
               >
                 <div className="mb-3 flex items-center justify-between gap-2">
-                  <span className="text-[9px] text-slate-600">
+                  <span className="text-xs text-slate-600">
                     Publicado: {solicitud.publicado}
                   </span>
 
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-[9px] ${estilosEstado[solicitud.estado]}`}
+                    className={`rounded-full border px-2.5 py-1 text-xs ${estilosEstado[solicitud.estado]}`}
                   >
                     ◉ {solicitud.estado}
                   </span>
                 </div>
 
-                <h2 className="text-[15px] font-semibold leading-5 text-[#011659]">
+                <h2 className="text-base font-semibold leading-6 text-[#011659]">
                   {solicitud.titulo}
                 </h2>
 
-                <p className="mt-2 line-clamp-4 text-[10px] leading-[14px] text-gray-600">
+                <p className="mt-2 line-clamp-4 text-sm leading-6 text-gray-600">
                   {solicitud.descripcion}
                 </p>
 
                 <div className="mt-auto">
-                  <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[9px] text-[#7185A6]">
+                  <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[#7185A6]">
                     <span>♧ {solicitud.zona}</span>
                     <span>▦ {solicitud.horario}</span>
                     <span>♙ {solicitud.presupuesto}</span>
@@ -178,7 +183,7 @@ export default function ClienteHome() {
                           setSeleccionada(solicitud);
                           setModal({ tipo: "cancelar" });
                         }}
-                        className="rounded-full border border-[#011659] px-4 py-1.5 text-[10px] font-semibold text-[#011659] hover:bg-blue-50"
+                        className="rounded-full border border-[#011659] px-4 py-2 text-sm font-semibold text-[#011659] hover:bg-blue-50"
                       >
                         Cancelar
                       </button>
@@ -186,12 +191,11 @@ export default function ClienteHome() {
 
                     <button
                       type="button"
-                      onClick={() =>
-                        navigate(`/cliente/solicitud/${solicitud.id}`, {
-                          state: { solicitud },
-                        })
-                      }
-                      className="rounded-full bg-[#FF6422] px-4 py-1.5 text-[10px] font-semibold text-white hover:bg-[#e9500c]"
+                      onClick={() => {
+                        setSeleccionada(solicitud);
+                        setModal({ tipo: "detalle" });
+                      }}
+                      className="rounded-full bg-[#FF6422] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e9500c]"
                     >
                       Ver detalles
                     </button>
@@ -208,7 +212,7 @@ export default function ClienteHome() {
           <section
             role="dialog"
             aria-modal="true"
-            className="w-full max-w-[350px] rounded-2xl bg-white px-6 py-7 text-center shadow-2xl"
+            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white px-5 py-6 text-center shadow-2xl sm:px-7"
           >
             {modal.tipo === "cancelar" ? (
               <>
@@ -218,8 +222,11 @@ export default function ClienteHome() {
                 <h2 className="mt-4 text-base font-bold text-slate-800">
                   ¿Cancelar solicitud?
                 </h2>
-                <p className="mt-2 text-xs leading-5 text-slate-500">
+                <p className="mt-2 text-sm leading-6 text-slate-600">
                   ¿Seguro que deseas cancelar «{seleccionada?.titulo}»?
+                </p>
+                <p className="mt-3 text-sm text-amber-800">
+                  Esta acción solamente cambia el estado en esta demostración.
                 </p>
                 <button
                   type="button"
@@ -248,7 +255,7 @@ export default function ClienteHome() {
                   type="button"
                   onClick={() => {
                     setModal(null);
-                    navigate("/oficios");
+                    navigate("/cliente/nueva-solicitud");
                   }}
                   className="mt-5 w-full rounded-full bg-[#FF6422] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#e9500c]"
                 >
@@ -262,13 +269,46 @@ export default function ClienteHome() {
                   Cerrar
                 </button>
               </>
+            ) : modal.tipo === "detalle" ? (
+              <>
+                <h2 className="text-xl font-bold text-[#011659]">
+                  Detalles de la solicitud
+                </h2>
+
+                {seleccionada && (
+                  <div className="mt-5 space-y-3 text-left text-sm leading-6 text-gray-700">
+                    <h3 className="break-words text-base font-semibold text-[#011659]">
+                      {seleccionada.titulo}
+                    </h3>
+                    <p className="whitespace-pre-wrap break-words">
+                      {seleccionada.descripcion}
+                    </p>
+                    <p><strong>Estado:</strong> {seleccionada.estado}</p>
+                    <p><strong>Zona:</strong> {seleccionada.zona}</p>
+                    <p><strong>Horario:</strong> {seleccionada.horario}</p>
+                    <p><strong>Presupuesto:</strong> {seleccionada.presupuesto}</p>
+                    <p><strong>Publicado:</strong> {seleccionada.publicado}</p>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModal(null);
+                    setSeleccionada(null);
+                  }}
+                  className="mt-6 w-full rounded-full bg-[#071B68] px-4 py-3 text-sm font-semibold text-white hover:bg-blue-900"
+                >
+                  Cerrar
+                </button>
+              </>
             ) : (
               <>
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-4 border-emerald-500 text-3xl text-emerald-500">
                   ✓
                 </div>
                 <h2 className="mt-4 text-base font-bold text-slate-800">
-                  Solicitud actualizada
+                  Estado actualizado en pantalla
                 </h2>
                 <p className="mt-2 text-xs text-slate-500">
                   {modal.mensaje}

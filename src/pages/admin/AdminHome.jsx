@@ -451,11 +451,18 @@ export default function AdminHome() {
               <tbody>
                 {cargando && (
                   <tr>
-                    <td
-                      colSpan={8}
-                      className="px-4 py-8 text-center text-sm text-blueLight"
-                    >
-                      Cargando solicitudes...
+                    <td colSpan={8} className="px-4 py-8">
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        className="flex items-center justify-center gap-3 text-sm text-[#011659]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="h-5 w-5 animate-spin rounded-full border-[3px] border-blue-100 border-t-[#011659]"
+                        />
+                        <span>Cargando solicitudes...</span>
+                      </div>
                     </td>
                   </tr>
                 )}
